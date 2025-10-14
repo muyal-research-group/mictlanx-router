@@ -73,7 +73,7 @@ class StoragePeerManagerParams(object):
         self.peers_config_path = peers_config_path
         self.max_timeout_to_save_peer_config = max_timeout_to_save_peer_config
         self.__last_update_at       = T.time()
-        self.recover_tick_timeout = recover_tick_timeout
+        self.recover_tick_timeout = HF.parse_timespan(recover_tick_timeout)
 
     def check(self, spmp: 'StoragePeerManagerParams') -> Option['StoragePeerManagerParams']:
         if (self.max_idle_time != spmp.max_idle_time or
@@ -361,7 +361,7 @@ class StoragePeerManager:
                         "MAX_INTERVAL_TIME":str(self.params.peer_max_interval_time), 
                         "WORKERS":str(workers),
                         "ELASTIC":elastic,
-                        "MAX_IDLE_TIME":str(HF.parse_timespan(max_idle_time)),
+                        "MAX_IDLE_TIME":str(int(HF.parse_timespan(max_idle_time))),
                 }
                 payload:SummonContainerPayload         =self.peers_config.get(container_id,SummonContainerPayload(
                     container_id=container_id,
@@ -585,19 +585,31 @@ class StoragePeerManager:
     
     async def recover_daemon(self):
         while True:
-            current_time                         = T.time()
-            elapsed_time                         = current_time - self.last_recover_tick
-            if elapsed_time >= self.max_timeout_to_recover:
-                recovered_peers = await self.recover(
-                    params=self.params
-                )
-                self.__log.info({
-                    "event":"RECOVER",
-                    "recovered_peers":list(map(lambda x:x.peer_id,recovered_peers)),
-                    "service_time":T.time()-current_time
+            try:
+                current_time                         = T.time()
+                elapsed_time                         = current_time - self.last_recover_tick
+                self.__log.debug({
+                    "event":"RECOVER.TICK",
+                    "elapsed_time":HF.format_timespan(elapsed_time),
+                    "max_timeout_to_recover":self.params.max_timeout_to_recover
                 })
-                self.last_recover_tick = T.time()
-            await asyncio.sleep(self.params.recover_tick_timeout)
+                if elapsed_time >= self.max_timeout_to_recover:
+                    recovered_peers = await self.recover(
+                        params=self.params
+                    )
+                    self.__log.info({
+                        "event":"RECOVER",
+                        "recovered_peers":list(map(lambda x:x.peer_id,recovered_peers)),
+                        "service_time":T.time()-current_time
+                    })
+                    self.last_recover_tick = T.time()
+                await asyncio.sleep(self.params.recover_tick_timeout)
+            except Exception as e:
+                self.__log.error({
+                    "event":"RECOVER.EXCEPTION",
+                    "detail":str(e)
+                })
+                await asyncio.sleep(self.params.recover_tick_timeout)
 
     async def recover(self,params:StoragePeerManagerParams):
         with self.tracer.start_as_current_span("spm.recover") as span:

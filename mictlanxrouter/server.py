@@ -232,7 +232,7 @@ storage_peer_manager = StoragePeerManager(
         peer_elastic                    = MICTLANX_SPM_PEERS_ELASTIC,
         peer_docker_image               = MICTLANX_SPM_PEERS_DOCKER_IMAGE,
         max_timeout_peers_handshake     = MICTLANX_SPM_MAX_TIMEOUT_PEERS_HANDSHAKE,
-        recover_tick_timeout= os.environ.get("MICTLANX_RECOVER_TICK_TIMEOUT","1m")
+        recover_tick_timeout            = os.environ.get("MICTLANX_RECOVER_TICK_TIMEOUT","1m")
     ))
 )
 # ============= Replica Manager ============================ 

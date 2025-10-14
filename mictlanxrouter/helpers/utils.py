@@ -28,20 +28,20 @@ class Utils:
                     data = J.loads(f.read())
                     for k,v in data.items():
                         peers_configs[k] = SummonContainerPayload(
-                            container_id= v.get("container_id",k),
-                            cpu_count=int(v.get("cpu_count","2")),
-                            envs=v.get("envs"),
-                            exposed_ports=list(map(lambda p: ExposedPort(**p, ip_addr=NONE, protocolo=NONE),v.get("exposed_ports",[]))),
-                            force=Some(v.get("force")),
-                            hostname=v.get("hostname",k),
-                            image=v.get("image"),
-                            ip_addr=Some(v.get("ip_addr","0.0.0.0")),
-                            labels=v.get("labels"),
-                            memory=int(v.get("memory", HF.parse_size("4GB"))),
-                            mounts=list(map(lambda m: MountX(**m),v.get("mounts",[]))),
-                            network_id=v.get("network_id","mictlanx"),
-                            selected_node=Some(v.get("selected_node")),
-                            shm_size= NONE
+                            container_id  = v.get("container_id",k),
+                            cpu_count     = int(v.get("cpu_count","2")),
+                            envs          = v.get("envs"),
+                            exposed_ports = list(map(lambda p: ExposedPort(**p, ip_addr=NONE, protocolo=NONE),v.get("exposed_ports",[]))),
+                            force         = Some(v.get("force")),
+                            hostname      = v.get("hostname",k),
+                            image         = v.get("image"),
+                            ip_addr       = Some(v.get("ip_addr","0.0.0.0")),
+                            labels        = v.get("labels"),
+                            memory        = int(v.get("memory", HF.parse_size("4GB"))),
+                            mounts        = list(map(lambda m: MountX(**m),v.get("mounts",[]))),
+                            network_id    = v.get("network_id","mictlanx"),
+                            selected_node = Some(v.get("selected_node")),
+                            shm_size      = NONE
                         )
                         # x = peers_configs[k]
                         # print(x.__dict__)
