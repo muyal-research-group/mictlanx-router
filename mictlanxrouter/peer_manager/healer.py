@@ -162,6 +162,11 @@ class StoragePeerManager:
             interval=24,
             when="h"
         )
+        self.__log.debug({
+            "event":"SPM.INIT",
+            "peers.path":self.peer_config_path,
+            **self.params.__dict__,
+        })
         self.avg_rt_map:Dict[str, float] = {}
         self.counter_map:Dict[str, Dict[str, Dict[str, int] ]] = {}
         self.total_counter:Dict[str,int] = {
@@ -363,24 +368,27 @@ class StoragePeerManager:
                         "ELASTIC":elastic,
                         "MAX_IDLE_TIME":str(int(HF.parse_timespan(max_idle_time))),
                 }
-                payload:SummonContainerPayload         =self.peers_config.get(container_id,SummonContainerPayload(
-                    container_id=container_id,
-                    # image=os.environ.get("MICTLANX_PEER_IMAGE","nachocode/mictlanx:peer"),
-                    image=self.params.peer_docker_image,
-                    hostname    = container_id,
-                    exposed_ports=[ExposedPort(NONE,port,port,NONE)],
-                    envs= envs,
-                    memory=memory,
-                    cpu_count=cpu,
-                    mounts=[
-                        MountX(source="{}-data".format(container_id), target=data_path, mount_type=1),
-                        MountX(source="{}-log".format(container_id), target=log_path, mount_type=1),
-                        MountX(source="{}-local".format(container_id), target=local_path, mount_type=1),
-                    ],
-                    network_id=network_id,
-                    selected_node=Some(str(selected_node)),
-                    force=Some(True)
-                ))
+                default_peer = SummonContainerPayload(
+                        container_id=container_id,
+                        # image=os.environ.get("MICTLANX_PEER_IMAGE","nachocode/mictlanx:peer"),
+                        image=self.params.peer_docker_image,
+                        hostname    = container_id,
+                        exposed_ports=[ExposedPort(NONE,port,port,NONE)],
+                        envs= envs,
+                        memory=memory,
+                        cpu_count=cpu,
+                        mounts=[
+                            MountX(source="{}-data".format(container_id), target=data_path, mount_type=1),
+                            MountX(source="{}-log".format(container_id), target=log_path, mount_type=1),
+                            MountX(source="{}-local".format(container_id), target=local_path, mount_type=1),
+                        ],
+                        network_id=network_id,
+                        selected_node=Some(str(selected_node)),
+                        force=Some(True)
+                )
+                
+                # print("CONTAINER_ID", container_id)
+                payload:SummonContainerPayload         =self.peers_config.get(container_id,default_peer)
                 env_peers = await self.get_current_peers_env_str()
                 payload.envs["PEERS"]= env_peers
                 
